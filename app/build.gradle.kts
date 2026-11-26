@@ -60,7 +60,7 @@ android {
         applicationId = "com.shnwaz.lyramusic"
         minSdk = 24
         targetSdk = 34
-        versionCode = 149
+        versionCode = 150
         versionName = "3.0.11"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -220,7 +220,6 @@ dependencies {
     implementation(libs.squigglyslider)
 
     implementation(libs.room.runtime)
-    implementation(libs.kuromoji.ipadic)
     ksp(libs.room.compiler)
     implementation(libs.room.ktx)
 

@@ -9,7 +9,6 @@ package com.shnwaz.lyramusic.lyrics
 
 import android.icu.text.Transliterator
 import android.text.format.DateUtils
-import com.atilika.kuromoji.ipadic.Tokenizer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.shnwaz.lyramusic.betterlyrics.QRCParser
@@ -378,11 +377,6 @@ object LyricsUtils {
                 ),
         )
 
-    // Lazy initialized Tokenizer
-    private val kuromojiTokenizer: Tokenizer by lazy {
-        Tokenizer()
-    }
-
     fun isTtml(lyrics: String): Boolean {
         val trimmed = normalizeLyricsText(lyrics)
         if (!trimmed.startsWith("<")) return false
@@ -742,31 +736,13 @@ object LyricsUtils {
      * Expected impact: Faster tokenization due to reused Tokenizer instance and faster
      * per-token romanization.
      */
-    suspend fun romanizeJapanese(text: String): String =
-        withContext(Dispatchers.Default) {
-            // Use the lazily initialized tokenizer
-            val tokens = kuromojiTokenizer.tokenize(text)
-
-            val romanizedTokens =
-                tokens.mapIndexed { index, token ->
-                    val currentReading =
-                        if (token.reading.isNullOrEmpty() || token.reading == "*") {
-                            token.surface
-                        } else {
-                            token.reading
-                        }
-
-                    // Pass the next token's reading for sokuon handling if applicable
-                    val nextTokenReading =
-                        if (index + 1 < tokens.size) {
-                            tokens[index + 1].reading?.takeIf { it.isNotEmpty() && it != "*" } ?: tokens[index + 1].surface
-                        } else {
-                            null
-                        }
-                    katakanaToRomaji(currentReading, nextTokenReading)
-                }
-            romanizedTokens.joinToString(" ")
-        }
+    // Kuromoji removed (12.7 MB Japanese dictionary): romanization is now a no-op that
+    // returns the original text, so Japanese lyrics simply display un-romanized.
+    /**
+     * Kuromoji dictionary (~13 MB) was removed to shrink the APK for the head unit.
+     * Japanese lyrics are now returned as-is (no romanization).
+     */
+    suspend fun romanizeJapanese(text: String): String = text
 
     /**
      * Converts a Katakana string to Romaji.
