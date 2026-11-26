@@ -71,11 +71,7 @@ import com.shnwaz.lyramusic.ui.screens.settings.BackupAndRestore
 import com.shnwaz.lyramusic.ui.screens.settings.ChangelogScreen
 import com.shnwaz.lyramusic.ui.screens.settings.ContentSettings
 import com.shnwaz.lyramusic.ui.screens.settings.DarkMode
-import com.shnwaz.lyramusic.ui.screens.settings.DiscordLoginScreen
-import com.shnwaz.lyramusic.ui.screens.settings.DiscordSettings
 import com.shnwaz.lyramusic.ui.screens.settings.IntegrationScreen
-import com.shnwaz.lyramusic.ui.screens.settings.LastFMSettings
-import com.shnwaz.lyramusic.ui.screens.settings.MusicTogetherScreen
 import com.shnwaz.lyramusic.ui.screens.settings.PlayerSettings
 import com.shnwaz.lyramusic.ui.screens.settings.PalettePickerScreen
 import com.shnwaz.lyramusic.ui.screens.settings.PrivacySettings
@@ -83,8 +79,6 @@ import com.shnwaz.lyramusic.ui.screens.settings.SettingsScreen
 import com.shnwaz.lyramusic.ui.screens.settings.StorageSettings
 import com.shnwaz.lyramusic.ui.screens.settings.ThemeCreatorScreen
 import com.shnwaz.lyramusic.ui.screens.settings.UpdateScreen
-import com.shnwaz.lyramusic.ui.screens.musicrecognition.MusicRecognitionRoute
-import com.shnwaz.lyramusic.ui.screens.musicrecognition.MusicRecognitionScreen
 import com.shnwaz.lyramusic.ui.utils.ShowMediaInfo
 import com.shnwaz.lyramusic.utils.rememberEnumPreference
 import com.shnwaz.lyramusic.utils.rememberPreference
@@ -111,9 +105,6 @@ fun NavGraphBuilder.navigationBuilder(
     }
     composable("year_in_music") {
         YearInMusicScreen(navController)
-    }
-    composable(MusicRecognitionRoute) {
-        MusicRecognitionScreen(navController)
     }
     composable("account") {
         AccountScreen(navController, scrollBehavior)
@@ -347,26 +338,14 @@ fun NavGraphBuilder.navigationBuilder(
     composable("settings/backup_restore") {
         BackupAndRestore(navController, scrollBehavior)
     }
-    composable("settings/discord") {
-        DiscordSettings(navController, scrollBehavior)
-    }
     composable("settings/integration") {
         IntegrationScreen(navController, scrollBehavior)
-    }
-    composable("settings/music_together") {
-        MusicTogetherScreen(navController, scrollBehavior)
-    }
-    composable("settings/lastfm") {
-        LastFMSettings(navController, scrollBehavior)
     }
     composable("settings/update") {
         UpdateScreen(navController, scrollBehavior)
     }
     composable("settings/changelog") {
         ChangelogScreen(navController, scrollBehavior)
-    }
-    composable("settings/discord/login") {
-        DiscordLoginScreen(navController)
     }
     composable("settings/about") {
         AboutScreen(navController, scrollBehavior)

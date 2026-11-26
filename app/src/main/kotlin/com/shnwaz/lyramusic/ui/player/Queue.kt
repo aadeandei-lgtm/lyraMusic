@@ -154,11 +154,7 @@ fun Queue(
 
     var locked by rememberPreference(QueueEditLockKey, defaultValue = true)
     var infiniteQueueEnabled by rememberPreference(AutoLoadMoreKey, defaultValue = true)
-    val togetherSessionState by playerConnection.service.togetherSessionState.collectAsState()
-    val togetherForcesLock =
-        togetherSessionState is com.shnwaz.lyramusic.together.TogetherSessionState.Joined &&
-                (togetherSessionState as com.shnwaz.lyramusic.together.TogetherSessionState.Joined).role is com.shnwaz.lyramusic.together.TogetherRole.Guest
-    val effectiveLocked = locked || togetherForcesLock
+    val effectiveLocked = locked
 
     val playerDesignStyle by rememberEnumPreference(
         key = PlayerDesignStyleKey,
@@ -588,11 +584,7 @@ fun Queue(
                         }
                     },
                     onLockClick = {
-                        if (togetherForcesLock) {
-                            Toast.makeText(context, R.string.not_allowed, Toast.LENGTH_SHORT).show()
-                        } else {
-                            locked = !locked
-                        }
+                        locked = !locked
                     },
                     onInfiniteQueueClick = {
                         val nextInfiniteQueueEnabled = !infiniteQueueEnabled
@@ -760,34 +752,11 @@ fun Queue(
                                                             if (index == currentWindowIndex) {
                                                                 playerConnection.player.togglePlayPause()
                                                             } else {
-                                                                val joined =
-                                                                    togetherSessionState as? com.shnwaz.lyramusic.together.TogetherSessionState.Joined
-                                                                val isGuest = joined?.role is com.shnwaz.lyramusic.together.TogetherRole.Guest
-                                                                if (isGuest) {
-                                                                    if (joined?.roomState?.settings?.allowGuestsToControlPlayback != true) {
-                                                                        Toast.makeText(context, R.string.not_allowed, Toast.LENGTH_SHORT).show()
-                                                                        return@combinedClickable
-                                                                    }
-                                                                    val trackId =
-                                                                        window.mediaItem.metadata?.id?.trim().orEmpty().ifBlank {
-                                                                            window.mediaItem.mediaId.trim()
-                                                                        }
-                                                                    if (trackId.isBlank()) return@combinedClickable
-                                                                    Toast.makeText(context, R.string.together_requesting_song_change, Toast.LENGTH_SHORT).show()
-                                                                    playerConnection.service.requestTogetherControl(
-                                                                        com.shnwaz.lyramusic.together.ControlAction.SeekToTrack(
-                                                                            trackId = trackId,
-                                                                            positionMs = 0L,
-                                                                        ),
-                                                                    )
-                                                                    shouldScrollToCurrent = false
-                                                                } else {
-                                                                    playerConnection.player.seekToDefaultPosition(
-                                                                        window.firstPeriodIndex,
-                                                                    )
-                                                                    playerConnection.player.playWhenReady = true
-                                                                    shouldScrollToCurrent = false
-                                                                }
+                                                                playerConnection.player.seekToDefaultPosition(
+                                                                    window.firstPeriodIndex,
+                                                                )
+                                                                playerConnection.player.playWhenReady = true
+                                                                shouldScrollToCurrent = false
                                                             }
                                                         }
                                                     },

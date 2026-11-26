@@ -224,30 +224,4 @@ fun buildSettingsGroups(
 fun buildInternalItems(
     navController: NavController,
     resetSearch: () -> Unit,
-): List<SettingsItem> =
-    listOf(
-        SettingsItem(
-            icon = painterResource(R.drawable.discord),
-            title = stringResource(R.string.discord_integration),
-            subtitle = stringResource(R.string.integration),
-            accentColor = Color(0xFF5865F2),
-            keywords = listOf("discord", "rpc", "rich presence", "status", "activity"),
-            onClick = { resetSearch(); navController.navigate("settings/discord") },
-        ),
-        SettingsItem(
-            icon = painterResource(R.drawable.integration),
-            title = stringResource(R.string.lastfm_integration),
-            subtitle = stringResource(R.string.integration),
-            accentColor = MaterialTheme.colorScheme.secondary,
-            keywords = listOf("lastfm", "last.fm", "scrobble", "listening history"),
-            onClick = { resetSearch(); navController.navigate("settings/lastfm") },
-        ),
-        SettingsItem(
-            icon = painterResource(R.drawable.fire),
-            title = stringResource(R.string.music_together),
-            subtitle = stringResource(R.string.integration),
-            accentColor = MaterialTheme.colorScheme.tertiary,
-            keywords = listOf("together", "session", "sync", "party", "join", "host"),
-            onClick = { resetSearch(); navController.navigate("settings/music_together") },
-        ),
-    )
+): List<SettingsItem> = emptyList()

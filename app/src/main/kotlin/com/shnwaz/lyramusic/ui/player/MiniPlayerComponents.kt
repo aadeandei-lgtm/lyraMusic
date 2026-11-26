@@ -70,7 +70,6 @@ import com.shnwaz.lyramusic.constants.MiniPlayerHeight
 import com.shnwaz.lyramusic.extensions.togglePlayPause
 import com.shnwaz.lyramusic.models.MediaMetadata
 import com.shnwaz.lyramusic.playback.PlayerConnection
-import com.shnwaz.lyramusic.together.TogetherSessionState
 import com.shnwaz.lyramusic.ui.utils.highQualityThumbnailUrlOrNull
 import kotlin.math.absoluteValue
 import kotlin.math.roundToInt
@@ -175,14 +174,8 @@ fun SwipeableMiniPlayerBox(
 
                                     if (isRightSwipe && canSkipPrevious) {
                                         playerConnection.player.seekToPreviousMediaItem()
-                                        if (com.shnwaz.lyramusic.ui.screens.settings.DiscordPresenceManager.isRunning()) {
-                                            try { com.shnwaz.lyramusic.ui.screens.settings.DiscordPresenceManager.restart() } catch (_: Exception) {}
-                                        }
                                     } else if (!isRightSwipe && canSkipNext) {
                                         playerConnection.player.seekToNext()
-                                        if (com.shnwaz.lyramusic.ui.screens.settings.DiscordPresenceManager.isRunning()) {
-                                            try { com.shnwaz.lyramusic.ui.screens.settings.DiscordPresenceManager.restart() } catch (_: Exception) {}
-                                        }
                                     }
                                 }
 
@@ -237,8 +230,6 @@ data class MiniPlayerContentColors(
     val secondaryButtonContainer: Color,
     val buttonIcon: Color,
     val disabledButtonIcon: Color,
-    val togetherContainer: Color,
-    val togetherContent: Color,
 )
 
 @Composable
@@ -270,8 +261,6 @@ fun rememberMiniPlayerContentColors(useArtworkBackground: Boolean): MiniPlayerCo
                 secondaryButtonContainer = Color.Black.copy(alpha = 0.22f),
                 buttonIcon = Color.White,
                 disabledButtonIcon = Color.White.copy(alpha = 0.38f),
-                togetherContainer = Color.White.copy(alpha = 0.16f),
-                togetherContent = Color.White,
             )
         } else {
             MiniPlayerContentColors(
@@ -286,8 +275,6 @@ fun rememberMiniPlayerContentColors(useArtworkBackground: Boolean): MiniPlayerCo
                 secondaryButtonContainer = colorScheme.surfaceContainerHighest,
                 buttonIcon = colorScheme.onSurface,
                 disabledButtonIcon = colorScheme.onSurface.copy(alpha = 0.38f),
-                togetherContainer = colorScheme.primaryContainer,
-                togetherContent = colorScheme.onPrimaryContainer,
             )
         }
     }
@@ -513,7 +500,6 @@ fun NewMiniPlayerContent(
     val isPlaying by playerConnection.isPlaying.collectAsState()
     val playbackState by playerConnection.playbackState.collectAsState()
     val mediaMetadata by playerConnection.mediaMetadata.collectAsState()
-    val togetherSessionState by playerConnection.service.togetherSessionState.collectAsState()
     val canSkipPrevious by playerConnection.canSkipPrevious.collectAsState()
     val canSkipNext by playerConnection.canSkipNext.collectAsState()
 
@@ -538,26 +524,6 @@ fun NewMiniPlayerContent(
         mediaMetadata?.let {
             MiniPlayerInfo(mediaMetadata = it, colors = colors)
         } ?: Spacer(Modifier.weight(1f))
-
-        if (togetherSessionState !is TogetherSessionState.Idle) {
-            Spacer(modifier = Modifier.width(8.dp))
-            Surface(
-                shape = RoundedCornerShape(999.dp),
-                color = colors.togetherContainer,
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.all_inclusive),
-                        contentDescription = stringResource(R.string.music_together),
-                        tint = colors.togetherContent,
-                        modifier = Modifier.size(14.dp),
-                    )
-                }
-            }
-        }
 
         Spacer(modifier = Modifier.width(12.dp))
 

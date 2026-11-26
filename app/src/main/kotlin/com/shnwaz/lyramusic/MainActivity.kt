@@ -215,7 +215,6 @@ import com.shnwaz.lyramusic.ui.component.IconButton
 import com.shnwaz.lyramusic.ui.component.LocalBottomSheetPageState
 import com.shnwaz.lyramusic.ui.component.LocalMenuState
 import com.mikepenz.markdown.m3.Markdown
-import com.shnwaz.lyramusic.constants.TogetherDisplayNameKey
 import com.shnwaz.lyramusic.ui.component.BottomSheetPageState
 import com.shnwaz.lyramusic.ui.component.MenuState
 import com.shnwaz.lyramusic.ui.component.TopSearch
@@ -226,12 +225,10 @@ import com.shnwaz.lyramusic.ui.player.BottomSheetPlayer
 import com.shnwaz.lyramusic.ui.screens.LOGIN_URL_ARGUMENT
 import com.shnwaz.lyramusic.ui.screens.Screens
 import com.shnwaz.lyramusic.ui.screens.buildLoginRoute
-import com.shnwaz.lyramusic.ui.screens.musicrecognition.MusicRecognitionRoute
 import com.shnwaz.lyramusic.ui.screens.navigationBuilder
 import com.shnwaz.lyramusic.ui.screens.search.LocalSearchScreen
 import com.shnwaz.lyramusic.ui.screens.search.OnlineSearchScreen
 import com.shnwaz.lyramusic.ui.screens.settings.DarkMode
-import com.shnwaz.lyramusic.ui.screens.settings.DiscordPresenceManager
 import com.shnwaz.lyramusic.ui.screens.settings.NavigationTab
 import com.shnwaz.lyramusic.ui.screens.settings.ThemePalettes
 import com.shnwaz.lyramusic.ui.theme.OpenTuneTheme
@@ -276,7 +273,6 @@ class MainActivity : ComponentActivity() {
     private lateinit var navController: NavHostController
     private var pendingIntent: Intent? = null
     private var pendingDeepLinkSong: PendingDeepLinkSong? = null
-    private var pendingTogetherJoinLink: String? = null
     private var latestVersionName by mutableStateOf(BuildConfig.VERSION_NAME)
 
     private var playerConnection by mutableStateOf<PlayerConnection?>(null)
@@ -292,8 +288,6 @@ class MainActivity : ComponentActivity() {
                 if (service is MusicBinder) {
                     playerConnection =
                         PlayerConnection(this@MainActivity, service, database, lifecycleScope)
-                    playPendingDeepLinkSongIfReady()
-                    joinPendingTogetherIfReady()
                 }
             }
 
@@ -313,23 +307,6 @@ class MainActivity : ComponentActivity() {
         val connection = playerConnection ?: return
         pendingDeepLinkSong = null
         connection.playQueue(ListQueue(items = listOf(pending.mediaItem)))
-    }
-
-    private fun joinPendingTogetherIfReady() {
-        val pending = pendingTogetherJoinLink ?: return
-        val connection = playerConnection ?: return
-        pendingTogetherJoinLink = null
-        lifecycleScope.launch(Dispatchers.IO) {
-            val displayName =
-                runCatching { dataStore.data.first()[TogetherDisplayNameKey] }
-                    .getOrNull()
-                    ?.trim()
-                    .orEmpty()
-                    .ifBlank { Build.MODEL ?: getString(R.string.app_name) }
-            withContext(Dispatchers.Main) {
-                connection.service.joinTogether(pending, displayName)
-            }
-        }
     }
 
     override fun onStart() {
@@ -362,12 +339,6 @@ class MainActivity : ComponentActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
-        // Only clear/stop presence when the activity is actually finishing (not on rotation)
-        // and do not clear it for transient configuration changes.
-        if (isFinishing && !isChangingConfigurations) {
-            try { DiscordPresenceManager.stop() } catch (_: Exception) {}
-        }
-
         val shouldStopOnTaskClear =
             if (!isFinishing) {
                 false
@@ -1559,10 +1530,6 @@ class MainActivity : ComponentActivity() {
                                                 } else null,
                                                 shuffleIconRes = if (shouldShowHomeShuffleButton) R.drawable.shuffle else null,
                                                 shuffleContentDescription = if (shouldShowHomeShuffleButton) stringResource(R.string.shuffle) else "",
-                                                onMusicRecognitionClick = if (shouldShowHomeShuffleButton) {
-                                                    { navController.navigate(MusicRecognitionRoute) }
-                                                } else null,
-                                                musicRecognitionContentDescription = if (shouldShowHomeShuffleButton) stringResource(R.string.music_recognition) else "",
                                                 isSelected = { screen ->
                                                     navBackStackEntry?.destination?.hierarchy?.any { it.route == screen.route } ==
                                                             true
@@ -1725,13 +1692,6 @@ class MainActivity : ComponentActivity() {
         val coroutineScope = lifecycleScope
 
         val authority = uri.authority?.lowercase()
-        if ((uri.scheme.equals("OpenTune", ignoreCase = true) || uri.scheme.equals("LyraMusic", ignoreCase = true)) && authority == "together") {
-            pendingTogetherJoinLink = uri.toString()
-            startMusicServiceSafely()
-            joinPendingTogetherIfReady()
-            return
-        }
-
         if ((uri.scheme.equals("OpenTune", ignoreCase = true) || uri.scheme.equals("LyraMusic", ignoreCase = true)) && authority == "login") {
             navController.navigate(buildLoginRoute(uri.getQueryParameter(LOGIN_URL_ARGUMENT)))
             return
@@ -1790,8 +1750,7 @@ class MainActivity : ComponentActivity() {
                                     mediaItem = mediaItem,
                                 )
                             startMusicServiceSafely()
-                            playPendingDeepLinkSongIfReady()
-                        }.onFailure {
+                                }.onFailure {
                             reportException(it)
                         }
                     }

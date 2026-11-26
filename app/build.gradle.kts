@@ -60,28 +60,11 @@ android {
         applicationId = "com.shnwaz.lyramusic"
         minSdk = 24
         targetSdk = 34
-        versionCode = 148
+        versionCode = 149
         versionName = "3.0.11"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
-
-        val lastfmApiKey =
-            localProperties.getProperty("LASTFM_API_KEY")
-                ?: System.getenv("LASTFM_API_KEY")
-                ?: ""
-        val lastfmSecret =
-            localProperties.getProperty("LASTFM_SECRET")
-                ?: System.getenv("LASTFM_SECRET")
-                ?: ""
-        buildConfigField("String", "LASTFM_API_KEY", "\"$lastfmApiKey\"")
-        buildConfigField("String", "LASTFM_SECRET", "\"$lastfmSecret\"")
-
-        val togetherBearerToken =
-            localProperties.getProperty("TOGETHER_BEARER_TOKEN")
-                ?: System.getenv("TOGETHER_BEARER_TOKEN")
-                ?: ""
-        buildConfigField("String", "TOGETHER_BEARER_TOKEN", "\"$togetherBearerToken\"")
 
         val lyraBotToken =
             localProperties.getProperty("LYRA_BOT_TOKEN")
@@ -115,8 +98,8 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
-            isShrinkResources = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             if (hasReleaseSigning) {
                 signingConfig = signingConfigs.getByName("release")
             }
@@ -251,15 +234,12 @@ dependencies {
     implementation(project(":innertube"))
     if (rootProject.file("lyrics/kugou").isDirectory) implementation(project(":lyrics:kugou"))
     if (rootProject.file("lyrics/lrclib").isDirectory) implementation(project(":lyrics:lrclib"))
-    implementation(project(":lastfm"))
     if (rootProject.file("lyrics/betterlyrics").isDirectory) implementation(project(":lyrics:betterlyrics"))
-    implementation(project(":kizzy"))
     if (rootProject.file("lyrics/simpmusic").isDirectory) implementation(project(":lyrics:simpmusic"))
     if (rootProject.file("lyrics/paxsenix").isDirectory) implementation(project(":lyrics:paxsenix"))
     if (rootProject.file("lyrics/unison").isDirectory) implementation(project(":lyrics:unison"))
     if (rootProject.file("lyrics/youlyplus").isDirectory) implementation(project(":lyrics:youlyplus"))
     implementation(project(":canvas"))
-    implementation(project(":shazamkit"))
     implementation("com.github.Kyant0:m3color:2025.4")
     implementation(libs.compose.cloudy)
 

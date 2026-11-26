@@ -69,10 +69,8 @@ import com.shnwaz.lyramusic.R
 import com.shnwaz.lyramusic.constants.AccountChannelHandleKey
 import com.shnwaz.lyramusic.constants.AccountEmailKey
 import com.shnwaz.lyramusic.constants.AccountNameKey
-import com.shnwaz.lyramusic.constants.DiscordUsernameKey
 import com.shnwaz.lyramusic.constants.GridThumbnailHeight
 import com.shnwaz.lyramusic.constants.InnerTubeCookieKey
-import com.shnwaz.lyramusic.constants.LastFMUsernameKey
 import com.shnwaz.lyramusic.innertube.utils.parseCookieString
 import com.shnwaz.lyramusic.ui.component.ChipsRow
 import com.shnwaz.lyramusic.ui.component.IconButton
@@ -104,8 +102,6 @@ fun AccountScreen(
     val accountName by rememberPreference(AccountNameKey, "Guest")
     val accountEmail by rememberPreference(AccountEmailKey, "")
     val accountChannelHandle by rememberPreference(AccountChannelHandleKey, "")
-    val discordUsername by rememberPreference(DiscordUsernameKey, "")
-    val lastfmUsername by rememberPreference(LastFMUsernameKey, "")
 
     val isLoggedIn = remember(innerTubeCookie) {
         "SAPISID" in parseCookieString(innerTubeCookie)
@@ -185,7 +181,7 @@ fun AccountScreen(
                             )
 
                             Text(
-                                text = "Sign in to access your library, cloud playlists, Discord Presence, and Last.fm scrobbling.",
+                                text = "Sign in to access your library and cloud playlists.",
                                 style = MaterialTheme.typography.bodyMedium.copy(
                                     color = Color(0xFF9CA3AF)
                                 ),
@@ -217,34 +213,6 @@ fun AccountScreen(
                         actionText = stringResource(R.string.login),
                         isConnected = false,
                         onClick = { navController.navigate("login") }
-                    )
-                }
-
-                // 2. Discord Rich Presence
-                item {
-                    val isDiscordConnected = discordUsername.isNotBlank()
-                    IntegrationLoginCard(
-                        title = "Discord Rich Presence",
-                        description = if (isDiscordConnected) "Connected as @$discordUsername" else "Broadcast playback activity and real-time status to Discord",
-                        icon = R.drawable.discord,
-                        iconBgColor = Color(0xFF5865F2),
-                        actionText = if (isDiscordConnected) "Settings" else "Connect",
-                        isConnected = isDiscordConnected,
-                        onClick = { navController.navigate("settings/discord") }
-                    )
-                }
-
-                // 3. Last.fm Scrobbler
-                item {
-                    val isLastFMConnected = lastfmUsername.isNotBlank()
-                    IntegrationLoginCard(
-                        title = "Last.fm Scrobbler",
-                        description = if (isLastFMConnected) "Connected as $lastfmUsername" else "Track and scrobble music listening statistics to Last.fm",
-                        icon = R.drawable.sync,
-                        iconBgColor = Color(0xFFD51007),
-                        actionText = if (isLastFMConnected) "Settings" else "Connect",
-                        isConnected = isLastFMConnected,
-                        onClick = { navController.navigate("settings/lastfm") }
                     )
                 }
 

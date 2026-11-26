@@ -122,37 +122,15 @@ class PlayerConnection(
     }
 
     fun seekToNext() {
-        val state = service.togetherSessionState.value as? com.shnwaz.lyramusic.together.TogetherSessionState.Joined
-        if (state?.role is com.shnwaz.lyramusic.together.TogetherRole.Guest) {
-            service.requestTogetherControl(com.shnwaz.lyramusic.together.ControlAction.SkipNext)
-            return
-        }
         player.seekToNext()
         player.prepare()
         player.playWhenReady = true
-        // Immediately restart the Discord presence updater so it picks up the new track without waiting
-        if (com.shnwaz.lyramusic.ui.screens.settings.DiscordPresenceManager.isRunning()) {
-            try {
-                com.shnwaz.lyramusic.ui.screens.settings.DiscordPresenceManager.restart()
-            } catch (_: Exception) {}
-        }
     }
 
     fun seekToPrevious() {
-        val state = service.togetherSessionState.value as? com.shnwaz.lyramusic.together.TogetherSessionState.Joined
-        if (state?.role is com.shnwaz.lyramusic.together.TogetherRole.Guest) {
-            service.requestTogetherControl(com.shnwaz.lyramusic.together.ControlAction.SkipPrevious)
-            return
-        }
         player.seekToPrevious()
         player.prepare()
         player.playWhenReady = true
-        // Immediately restart the Discord presence updater so it picks up the new track without waiting
-        if (com.shnwaz.lyramusic.ui.screens.settings.DiscordPresenceManager.isRunning()) {
-            try {
-                com.shnwaz.lyramusic.ui.screens.settings.DiscordPresenceManager.restart()
-            } catch (_: Exception) {}
-        }
     }
 
     override fun onPlaybackStateChanged(state: Int) {

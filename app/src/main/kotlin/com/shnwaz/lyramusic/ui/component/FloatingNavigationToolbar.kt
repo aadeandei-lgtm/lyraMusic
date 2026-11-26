@@ -83,8 +83,6 @@ fun FloatingNavigationToolbar(
     onShuffleClick: (() -> Unit)? = null,
     shuffleIconRes: Int? = null,
     shuffleContentDescription: String = "",
-    onMusicRecognitionClick: (() -> Unit)? = null,
-    musicRecognitionContentDescription: String = "",
     isSelected: (Screens) -> Boolean,
     onItemClick: (Screens, Boolean) -> Unit,
 ) {
@@ -120,8 +118,6 @@ fun FloatingNavigationToolbar(
                     onShuffleClick = onShuffleClick,
                     shuffleIconRes = shuffleIconRes,
                     shuffleContentDescription = shuffleContentDescription,
-                    onMusicRecognitionClick = onMusicRecognitionClick,
-                    musicRecognitionContentDescription = musicRecognitionContentDescription,
                 )
             } else if (hasFabAction) {
                 FloatingToolbarFabAction(
@@ -160,8 +156,6 @@ private fun FloatingToolbarOverflowAction(
     onShuffleClick: (() -> Unit)?,
     shuffleIconRes: Int?,
     shuffleContentDescription: String,
-    onMusicRecognitionClick: (() -> Unit)?,
-    musicRecognitionContentDescription: String,
 ) {
     var fabMenuExpanded by rememberSaveable { mutableStateOf(false) }
 
@@ -199,40 +193,6 @@ private fun FloatingToolbarOverflowAction(
             containerColor = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainerHigh,
             tonalElevation = 6.dp,
         ) {
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.music_recognition)) },
-                onClick = {
-                    fabMenuExpanded = false
-                    onMusicRecognitionClick?.invoke()
-                },
-                leadingIcon = {
-                    Surface(
-                        modifier = Modifier.size(40.dp),
-                        shape = CircleShape,
-                        color = floatingToolbarMenuIconContainerColor(pureBlack = pureBlack),
-                        contentColor = floatingToolbarMenuIconContentColor(pureBlack = pureBlack),
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                painter = painterResource(R.drawable.mic),
-                                contentDescription =
-                                    musicRecognitionContentDescription.ifEmpty {
-                                        stringResource(R.string.music_recognition)
-                                    },
-                            )
-                        }
-                    }
-                },
-                enabled = onMusicRecognitionClick != null,
-                colors =
-                    MenuDefaults.itemColors(
-                        textColor = if (pureBlack) Color.White else MaterialTheme.colorScheme.onSurface,
-                        leadingIconColor = if (pureBlack) Color.White.copy(alpha = 0.82f) else MaterialTheme.colorScheme.onSurfaceVariant,
-                        disabledTextColor = if (pureBlack) Color.White.copy(alpha = 0.38f) else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
-                        disabledLeadingIconColor = if (pureBlack) Color.White.copy(alpha = 0.38f) else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f),
-                    ),
-            )
-
             if (onShuffleClick != null && shuffleIconRes != null) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.shuffle)) },

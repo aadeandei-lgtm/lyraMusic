@@ -54,10 +54,7 @@ includeIfPresent(":lyrics:betterlyrics", "lyrics/betterlyrics")
 includeIfPresent(":lyrics:paxsenix", "lyrics/paxsenix")
 includeIfPresent(":lyrics:unison", "lyrics/unison")
 includeIfPresent(":lyrics:youlyplus", "lyrics/youlyplus")
-include(":lastfm")
-include(":kizzy")
 include(":canvas")
-include(":shazamkit")
 
 // Use a local copy of NewPipe Extractor by uncommenting the lines below.
 // We assume, that OpenTune and NewPipe Extractor have the same parent directory.

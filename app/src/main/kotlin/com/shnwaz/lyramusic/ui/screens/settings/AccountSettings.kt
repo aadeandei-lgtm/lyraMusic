@@ -240,24 +240,10 @@ fun AccountSettings(
                 SettingsClickableItem(
                     icon = painterResource(R.drawable.integration),
                     title = stringResource(R.string.integration),
-                    subtitle = "Discord, Last.fm, ListenBrainz",
+                    subtitle = "ListenBrainz",
                     onClick = {
                         onClose()
                         navController.navigate("settings/integration")
-                    }
-                )
-
-                HorizontalDivider(
-                    modifier = Modifier.padding(start = 56.dp),
-                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
-                )
-
-                SettingsClickableItem(
-                    icon = painterResource(R.drawable.fire),
-                    title = stringResource(R.string.music_together),
-                    onClick = {
-                        onClose()
-                        navController.navigate("settings/music_together")
                     }
                 )
             }

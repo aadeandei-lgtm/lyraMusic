@@ -36,7 +36,6 @@ import com.shnwaz.lyramusic.utils.TelegramCrashReporter
 import com.shnwaz.lyramusic.innertube.YouTube
 import com.shnwaz.lyramusic.innertube.models.YouTubeLocale
 import com.shnwaz.lyramusic.kugou.KuGou
-import com.shnwaz.lyramusic.lastfm.LastFM
 import com.shnwaz.lyramusic.ui.player.CanvasArtworkPlaybackCache
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.DelicateCoroutinesApi
@@ -109,10 +108,6 @@ class App : Application(), SingletonImageLoader.Factory {
         if (languageTag == "zh-TW") {
             KuGou.useTraditionalChinese = true
         }
-        LastFM.initialize(
-            apiKey = BuildConfig.LASTFM_API_KEY,
-            secret = BuildConfig.LASTFM_SECRET
-        )
     }
 
     private fun initializeDeferredAsync() {
@@ -127,8 +122,6 @@ class App : Application(), SingletonImageLoader.Factory {
                     YouTube.locale = YouTube.locale.copy(hl = lang)
                 }
                 
-                LastFM.sessionKey = prefs[LastFMSessionKey]
-
                 if (prefs[ProxyEnabledKey] == true) {
                     try {
                         YouTube.proxy = Proxy(
@@ -271,16 +264,7 @@ class App : Application(), SingletonImageLoader.Factory {
                 .collect { token ->
                     YouTube.poTokenPlayer = token?.takeIf { it.isNotBlank() }
                 }
-        }
-        applicationScope.launch(Dispatchers.IO) {
-            dataStore.data
-                .map { it[LastFMSessionKey] }
-                .distinctUntilChanged()
-                .collect { sessionKey ->
-                    LastFM.sessionKey = sessionKey
-                }
-        }
-    }
+        }    }
 
     override fun newImageLoader(context: PlatformContext): ImageLoader {
         val smartTrimmer = dataStore[SmartTrimmerKey] ?: false

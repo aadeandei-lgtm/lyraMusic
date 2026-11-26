@@ -379,14 +379,8 @@ fun Thumbnail(
 
         if (currentItem > currentMediaIndex && canSkipNext) {
             playerConnection.player.seekToNext()
-            if (com.shnwaz.lyramusic.ui.screens.settings.DiscordPresenceManager.isRunning()) {
-                try { com.shnwaz.lyramusic.ui.screens.settings.DiscordPresenceManager.restart() } catch (_: Exception) {}
-            }
         } else if (currentItem < currentMediaIndex && canSkipPrevious) {
             playerConnection.player.seekToPreviousMediaItem()
-            if (com.shnwaz.lyramusic.ui.screens.settings.DiscordPresenceManager.isRunning()) {
-                try { com.shnwaz.lyramusic.ui.screens.settings.DiscordPresenceManager.restart() } catch (_: Exception) {}
-            }
         }
     }
 
@@ -610,9 +604,6 @@ fun Thumbnail(
                                                     seekDirection = context.getString(R.string.seek_forward_dynamic, skipAmount / 1000)
                                                 }
                                                 // If a user double-tap skip lands on a new media item, restart presence manager to pick up artwork quickly
-                                                if (com.shnwaz.lyramusic.ui.screens.settings.DiscordPresenceManager.isRunning()) {
-                                                    try { com.shnwaz.lyramusic.ui.screens.settings.DiscordPresenceManager.restart() } catch (_: Exception) {}
-                                                }
 
                                                 showSeekEffect = true
                                             }
